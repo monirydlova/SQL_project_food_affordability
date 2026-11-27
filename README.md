@@ -263,6 +263,7 @@ Všechny SQL skripty jsou uložené ve složce `SQL`. Kromě finálních dotazů
 | `01_data_payrol_price.sql` | Příprava a propojení údajů o mzdách a cenách potravin |
 | `02_data_countries_economies.sql` | Průzkum ekonomických údajů evropských států |
 | `03_research_question_1.sql` | Analýza meziročního vývoje mezd podle odvětví – 1. výzkumná otázka |
+| `04_research_questions_2_3.sql` | Analýza dostupnosti mléka a chleba a meziročního vývoje cen potravin – 2. a 3. výzkumná otázka |
 | `t_monika_rydlova_project_sql_primary_final.sql` | Vytvoření primární tabulky |
 | `t_monika_rydlova_project_sql_secondary_final.sql` | Vytvoření sekundární tabulky |
 
@@ -295,6 +296,57 @@ Zdroj k interpretaci: [Český statistický úřad – Komu se přidalo a komu z
 **Závěr:** Průměrné mzdy nerostly ve všech odvětvích nepřetržitě. Ve většině odvětví došlo během sledovaného období alespoň jednou k meziročnímu poklesu. Výsledky se vztahují k ročním průměrným hrubým mzdám, nikoliv k vývoji mzdy každého zaměstnance nebo každého čtvrtletí.
 
 SQL postup je uložen v souboru [`SQL/03_research_question_1.sql`](SQL/03_research_question_1.sql).
+
+### 6.2 Kolik litrů mléka a kilogramů chleba bylo možné koupit za průměrnou mzdu v prvním a posledním srovnatelném období?
+
+**Postup:** Z primární tabulky jsem vybrala údaje za první a poslední rok společného období (2006 a 2018) pro kategorie Mléko polotučné pasterované a Chléb konzumní kmínový. Pro výpočet jsem použila celorepublikovou průměrnou hrubou měsíční mzdu (`industry_branch_code IS NULL`). Dostupné množství jednotlivých potravin jsem vypočítala jako podíl průměrné měsíční mzdy a průměrné roční ceny příslušné potraviny.
+
+**Výsledky za roky 2006 a 2018:**
+
+| Ukazatel | 2006 | 2018 | Procentuální změna |
+|---|---:|---:|---:|
+| Průměrná měsíční mzda (Kč) | 19 536 | 32 043 | +64,02 % |
+| Průměrná cena chleba (Kč/kg) | 16,12 | 24,24 | |
+| Průměrná cena mléka (Kč/l) | 14,44 | 19,82 | |
+| Dostupné množství chleba (kg) | 1 211,66 | 1 322,00 | +9,11 % |
+| Dostupné množství mléka (l) | 1 353,10 | 1 616,77 | +19,49 % |
+
+- V roce 2018 bylo možné za průměrnou měsíční mzdu koupit přibližně o **110 kg chleba** více než v roce 2006.
+- U mléka se dostupné množství zvýšilo přibližně o **264 litrů**.
+- Průměrná mzda rostla rychleji než ceny obou sledovaných potravin.
+
+**Závěr:** Dostupnost obou sledovaných potravin se mezi lety 2006 a 2018 zvýšila, přičemž výraznější zlepšení bylo zaznamenáno u mléka. Výsledky představují teoretické množství potravin dostupné za jednu průměrnou hrubou měsíční mzdu a nezohledňují zdanění příjmů ani ostatní životní náklady.
+
+SQL postup je uložen v souboru [`SQL/04_research_questions_2_3.sql`](SQL/04_research_questions_2_3.sql).
+
+### 6.3 Která kategorie potravin vykazuje nejnižší průměrný meziroční procentuální růst cen?
+
+**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, potravinové kategorie a průměrné roční ceny, aby se cenové údaje neopakovaly pro jednotlivá mzdová odvětví. Pomocí funkce `LAG()` jsem pro každou kategorii zjistila cenu předchozího roku a vypočítala meziroční procentuální změnu. Následně jsem pro jednotlivé kategorie vypočítala aritmetický průměr meziročních procentuálních změn a výsledky seřadila vzestupně. Současně jsem ověřila počet dostupných meziročních srovnání.
+
+**Výsledky za období 2006–2018:**
+
+- Ze 27 kategorií potravin vykázaly **2 kategorie zápornou** průměrnou meziroční změnu ceny.
+- U zbývajících 25 kategorií byla průměrná meziroční změna ceny kladná.
+- Nejnižší průměrnou meziroční změnu ceny vykázal **cukr krystalový (−1,92 %)**.
+- Z kategorií s kladným průměrným růstem ceny zdražovaly nejpomaleji **banány žluté (+0,81 %)**.
+
+**Pět kategorií s nejnižší průměrnou meziroční změnou ceny:**
+
+| Kategorie potravin | Průměrná meziroční změna ceny |
+|---|---:|
+| Cukr krystalový | −1,92 % |
+| Rajská jablka červená kulatá | −0,74 % |
+| Banány žluté | +0,81 % |
+| Vepřová pečeně s kostí | +0,99 % |
+| Přírodní minerální voda uhličitá | +1,03 % |
+
+Naopak nejvyšší průměrný meziroční růst ceny zaznamenaly papriky (+7,29 %) a máslo (+6,67 %).
+
+**Metodické omezení:** U 26 kategorií bylo k dispozici všech 12 meziročních srovnání. Výjimkou byla kategorie Jakostní víno bílé, u které byla dostupná pouze tři meziroční srovnání. Výsledek této kategorie proto není plně časově srovnatelný s ostatními kategoriemi. U kategorie Kapr živý je rovněž nutné zohlednit sezónní charakter cenových pozorování.
+
+**Závěr:** Nejnižší průměrnou meziroční procentuální změnu ceny vykázal cukr krystalový, jehož cena v průměru klesala. Pokud posuzujeme pouze kategorie s kladným průměrným růstem ceny, nejpomaleji zdražovaly banány žluté.
+
+SQL postup je uložen v souboru [`SQL/04_research_questions_2_3.sql`](SQL/04_research_questions_2_3.sql).
 
 *Výsledky dalších výzkumných otázek budou doplněny postupně.*
 
