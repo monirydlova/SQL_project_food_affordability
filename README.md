@@ -348,6 +348,31 @@ Naopak nejvyšší průměrný meziroční růst ceny zaznamenaly papriky (+7,29
 
 SQL postup je uložen v souboru [`SQL/04_research_questions_2_3.sql`](SQL/04_research_questions_2_3.sql).
 
+### 6.4 Existoval rok, ve kterém růst cen potravin převýšil růst mezd o více než 10 procentních bodů?
+
+**Postup:** Z primární tabulky jsem získala jedinečné údaje o průměrných ročních cenách jednotlivých potravin a celorepublikových průměrných hrubých měsíčních mzdách. Pomocí funkce `LAG()` jsem vypočítala meziroční procentuální změny cen a mezd.
+
+Pro každý rok jsem následně vypočítala aritmetický průměr meziročních procentuálních změn cen jednotlivých potravinových kategorií. Výsledky jsem propojila s meziročními změnami mezd podle roku a vypočítala jejich rozdíl v procentních bodech.
+
+**Výsledky za období 2007–2018:**
+
+- V 6 letech rostly ceny potravin rychleji než mzdy.
+- V 6 letech byl vývoj mezd příznivější než vývoj cen potravin.
+- Nejvyšší rozdíl ve prospěch růstu cen byl zaznamenán v roce 2013 (+6,14 p. b.).
+- Nejvyšší rozdíl ve prospěch vývoje mezd byl zaznamenán v roce 2009 (−9,94 p. b.).
+
+**Tři roky s nejvyšším rozdílem ve prospěch růstu cen:**
+
+| Rok | Průměrná změna cen (%) | Změna mezd (%) | Rozdíl (p. b.) |
+|---|---:|---:|---:|
+| 2013 | 6,01 | −0,13 | 6,14 |
+| 2012 | 7,47 | 2,50 | 4,97 |
+| 2011 | 4,84 | 2,49 | 2,35 |
+
+**Metodické omezení:** Všechny potravinové kategorie mají při výpočtu stejnou váhu bez ohledu na jejich zastoupení ve spotřebním koši domácností. Výsledky proto nepředstavují oficiální míru inflace. Rok 2006 nebyl zahrnut do meziročního srovnání z důvodu absence údajů za předchozí rok.
+
+**Závěr:** Ve sledovaném období nebyl identifikován žádný rok, ve kterém by průměrný meziroční růst cen potravin převýšil růst mezd o více než 10 procentních bodů. Nejvíce se této hranici přiblížil rok 2013, kdy současně došlo k růstu cen potravin a poklesu průměrné mzdy.
+
 *Výsledky dalších výzkumných otázek budou doplněny postupně.*
 
 ## 7. Závěr
