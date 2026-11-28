@@ -2,7 +2,7 @@
 
 ## 1. Cíl projektu
 
-Projekt jsem samostatně zpracovala jako součást kurzu Datová akademie od společnosti Engeto.
+Projekt jsem zpracovala na základě zadání v rámci kurzu Datová akademie (Engeto).
 
 Cílem projektu bylo připravit spolehlivé datové podklady pro analýzu vývoje průměrných mezd a cen vybraných potravin v České republice a vyhodnotit změny jejich dostupnosti v čase.
 
