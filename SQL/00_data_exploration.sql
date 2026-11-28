@@ -58,8 +58,10 @@ ORDER BY cp.payroll_year ASC;
  * úvazek), aby porovnání dávalo větší smysl 
  * payroll year, quater - ověřena kompletnost časového pokrytí za období 01/2000-02/2021
  * industry branch code - odvětví
-
  */
+
+
+
 
  -- prozkoumání tabulky czechia_price:
 
@@ -71,8 +73,8 @@ SELECT MAX(cp.date_to) AS nejstarsi
 FROM czechia_price cp;
 
 
-/* výskledky prozkoumání czechia_price:
- * co je ID (primární klíč)? zřemě identifikátor daného údaje
+/* výsledky prozkoumání czechia_price:
+ * co je ID - identifikátor daného údaje
  * value - nejsou nulové hodnoty
  * category code - 27 kategorií potravin, viz tab cz price category
  * date from - date to - určení časového období
@@ -111,7 +113,7 @@ FROM czechia_price cp;
 
 SELECT 
 	EXTRACT (YEAR FROM date_from) AS rok,
-	count(*) AS pocet_merení,  -- count(*) spočítá všechny řádky i s NULL hocnotou
+	count(*) AS pocet_merení,                -- count(*) spočítá všechny řádky i s NULL hocnotou
 	count(DISTINCT cp.date_from ) AS pocet_unikatnich_dat_mereni
 FROM czechia_price cp 
 GROUP BY rok
@@ -184,6 +186,7 @@ FROM czechia_price cp
 WHERE cp.category_code = 2000001 AND cp.region_code IS NULL 
 GROUP BY rok, mesic
 ORDER BY rok, mesic;
+
 
 /* závěr: 
  * v některých rocích je kapr sledován i v listopadu, ale většinou jen v prosinci.

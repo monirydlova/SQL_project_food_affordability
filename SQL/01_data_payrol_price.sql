@@ -44,6 +44,7 @@ WHERE cp.value_type_code = '5958'
 	AND cp.industry_branch_code IS NULL 
 ORDER BY cp.payroll_year, cp.industry_branch_code;
 
+
 /* získání i názvu odvětví propojením tabulek - výsledkem dotazu jsou roční průměrné mzdy 
  * podle odvětví včetně souhrnné mzdy za ČR
  */

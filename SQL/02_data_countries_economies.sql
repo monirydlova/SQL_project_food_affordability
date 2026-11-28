@@ -10,7 +10,7 @@ LEFT JOIN countries c ON e.country = c.country
 WHERE e."year" BETWEEN 2006 AND 2018
 	AND c.country IS NULL;  
 
-/* ověření kolik máme evropských států, které můžeme propojit: 45 * 
+/* ověření kolik máme evropských států, které můžeme propojit: 45 
  */
 
 SELECT DISTINCT e.country
@@ -51,7 +51,7 @@ WHERE e."year" BETWEEN 2006 AND 2018
 GROUP BY e.country ;
 
 /* kontrola případných duplicit - zda má každý stát za jeden rok právě jeden záznam:
- * dotqaz vrátil 0 řádků = ověřeno
+ * dotaz vrátil 0 řádků = ověřeno
  */
 
 SELECT 
