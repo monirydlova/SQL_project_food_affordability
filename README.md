@@ -4,9 +4,9 @@
 
 Projekt jsem samostatně zpracovala jako součást kurzu Datová akademie od společnosti Engeto.
 
-Cílem projektu je analyzovat vývoj průměrných mezd a cen vybraných základních potravin v České republice a vyhodnotit změny jejich dostupnosti v čase.
+Cílem projektu bylo připravit spolehlivé datové podklady pro analýzu vývoje průměrných mezd a cen vybraných potravin v České republice a vyhodnotit změny jejich dostupnosti v čase.
 
-Analýza se zaměřuje na následující výzkumné otázky:
+Pomocí připravených dat jsem odpověděla na pět výzkumných otázek:
 
 1. Rostou mzdy ve všech odvětvích, nebo v některých dochází k jejich poklesu?
 2. Kolik litrů mléka a kilogramů chleba bylo možné koupit za průměrnou mzdu v prvním a posledním srovnatelném období?
@@ -18,7 +18,7 @@ Pro zpracování projektu jsem vytvořila dvě databázové tabulky: primární 
 
 ## 2. Použité datové zdroje
 
-Projekt využívá následující databázové tabulky:
+Při zpracování projektu jsem využila následující databázové tabulky:
 
 **Data o mzdách:**
 - `czechia_payroll` – údaje o mzdách v jednotlivých odvětvích.
@@ -36,13 +36,15 @@ Projekt využívá následující databázové tabulky:
 - `countries` – informace o jednotlivých státech.
 - `economies` – ekonomické ukazatele, například HDP, GINI koeficient a populace.
 
-Primární údaje o mzdách a cenách potravin pocházejí z otevřených dat České republiky.
+Primární údaje o mzdách a cenách potravin pocházejí z Portálu otevřených dat České republiky.
+
+Původní zdrojové tabulky jsem nijak neupravovala. Všechny transformace a výpočty jsem prováděla pomocí SQL dotazů, nových tabulek a databázových pohledů.
 
 ## 3. Průzkum a kontrola vstupních dat
 
-Před vytvořením výsledných tabulek jsem provedla průzkum struktury a obsahu zdrojových dat.
+Před vytvořením výsledných tabulek jsem prozkoumala strukturu a obsah zdrojových dat.
 
-Kontrola byla zaměřena zejména na:
+Zaměřila jsem se zejména na:
 - dostupná časová období,
 - význam jednotlivých sloupců a číselníků,
 - výskyt chybějících hodnot,
@@ -52,16 +54,16 @@ Kontrola byla zaměřena zejména na:
 
 ### 3.1 Mzdová data – `czechia_payroll`
 
-Tabulka obsahuje údaje za období **2000–2021**, členěné podle roku, čtvrtletí, odvětví a dalších parametrů.
+Tabulka obsahuje údaje od prvního čtvrtletí roku 2000 do druhého čtvrtletí roku 2021, členěné podle roku, čtvrtletí, odvětví a dalších parametrů.
 
-Při průzkumu jsem identifikovala dva typy hodnot:
+Při průzkumu jsem zjistila, že tabulka obsahuje dva typy hodnot:
 
 | Kód | Význam |
 |---|---|
 | 316 | Průměrný počet zaměstnanců |
 | 5958 | Průměrná hrubá mzda |
 
-Ve sloupci `value` bylo identifikováno **3 096 chybějících hodnot (NULL)**. Tyto hodnoty se vyskytují pouze u typu 316.
+Ve sloupci `value` jsem našla **3 096 chybějících hodnot (NULL)**. Tyto hodnoty se vyskytují pouze u typu 316.
 
 U hodnot odpovídajících průměrné hrubé mzdě (`value_type_code = 5958`) jsem nezjistila chybějící hodnoty.
 
@@ -76,7 +78,7 @@ Pro analýzu jsem použila údaje o průměrné hrubé mzdě (`value_type_code =
 
 Ověřila jsem, že pro období 2006–2018 jsou dostupná všechna čtyři čtvrtletí a u vybraných mzdových údajů nechybí hodnoty.
 
-Průměrnou měsíční mzdu za jednotlivé roky počítám jako aritmetický průměr čtyř čtvrtletních hodnot.
+Průměrnou měsíční mzdu za jednotlivé roky jsem vypočítala jako aritmetický průměr čtyř čtvrtletních hodnot.
 
 ### 3.2 Cenová data – `czechia_price`
 
@@ -90,7 +92,7 @@ Datová sada obsahuje celkem 27 kategorií potravin, jejichž dostupnost se v je
 
 #### Četnost cenových pozorování
 
-Průzkum ukázal výrazné změny v počtu cenových období.
+Při průzkumu jsem zjistila výrazné změny v počtu cenových období.
 
 | Rok | Počet cenových záznamů | Počet různých cenových období |
 |---|---:|---:|
@@ -116,9 +118,9 @@ Z výsledků vyplývá, že četnost dostupných cenových pozorování se postu
 
 Od roku 2011 obsahuje každý rok 12 různých počátečních dat cenových období.
 
-Rok 2018 má stejné počty cenových záznamů i období jako roky 2015–2017. Z tohoto hlediska není důvod jej automaticky vyřazovat z analýzy.
+Rok 2018 má stejné počty cenových záznamů i období jako roky 2015–2017. Nenašla jsem proto důvod jej z analýzy vyřadit.
 
-Rozdílnou četnost pozorování zohledním při interpretaci ročních průměrných cen.
+Rozdílnou četnost pozorování jsem zahrnula mezi metodická omezení projektu.
 
 ### 3.3 Regionální a celorepublikové ceny
 
@@ -126,7 +128,7 @@ Sloupec `region_code` obsahuje kódy jednotlivých krajů a hodnoty `NULL`.
 
 Pro ověření významu těchto hodnot jsem porovnala počty cenových záznamů, období a kategorií u obou skupin.
 
-Bylo zjištěno, že:
+Zjistila jsem, že:
 - obě skupiny mají shodné počty cenových období,
 - obě skupiny obsahují stejný počet potravinových kategorií v jednotlivých letech,
 - na jeden záznam bez uvedeného regionu připadá 14 regionálních záznamů.
@@ -145,9 +147,9 @@ Oficiální zdroj ČSÚ rozlišuje celorepublikové a krajské údaje.
 
 Na základě těchto zjištění předpokládám, že záznamy s `region_code IS NULL` představují celorepublikové ceny.
 
-Tento předpoklad nebylo možné přímo potvrdit z dokumentace transformace původních dat do výukové databáze.
+Tento předpoklad jsem nemohla přímo potvrdit z dokumentace transformace původních dat do výukové databáze.
 
-**Pro další analýzu budou použity záznamy s `region_code IS NULL`.**
+**Pro další analýzu jsem použila záznamy s `region_code IS NULL`.**
 
 ### 3.4 Dostupnost potravinových kategorií
 
@@ -164,7 +166,7 @@ Touto kategorií je **Kapr živý** (`category_code = 2000001`).
 
 #### Sezónnost ceny kapra
 
-Podrobnější průzkum ukázal, že kapr je sledován ve všech letech 2006–2018, avšak pouze v listopadu a prosinci.
+Podrobnějším průzkumem jsem zjistila, že kapr je sledován ve všech letech 2006–2018, avšak pouze v listopadu a prosinci.
 
 Četnost měření se během sledovaného období měnila.
 
@@ -180,9 +182,9 @@ Tato kontrola mi potvrdila sezónní charakter cenových pozorování kapra.
 
 **Rozhodnutí pro další analýzu:**
 
-Kategorie Kapr živý nebude automaticky vyřazena, protože její ceny jsou dostupné ve všech sledovaných letech.
+Kategorii Kapr živý jsem v analýze ponechala, protože její ceny jsou dostupné ve všech sledovaných letech.
 
-Při interpretaci meziročního vývoje ale zohledním, že její roční cena vychází z omezeného počtu sezónních pozorování.
+Při interpretaci výsledků je ale potřeba zohlednit, že její roční cena vychází z omezeného počtu sezónních pozorování.
 
 ### 3.5 Společné období cen a mezd
 
@@ -208,13 +210,29 @@ Pro další analýzu jsem vytvořila dvě výsledné databázové tabulky za obd
 
 Pro vytvoření primární tabulky jsem nejprve samostatně připravila roční údaje o mzdách a cenách potravin za období 2006–2018.
 
-U mezd jsem pro jednotlivá odvětví vypočítala průměrnou měsíční hrubou mzdu za rok ze čtyř čtvrtletních hodnot. Ponechala jsem také souhrnné mzdy za všechna odvětví, které jsou ve zdrojových datech označené `industry_branch_code IS NULL`.
+U mezd jsem pro jednotlivá odvětví vypočítala průměrnou měsíční hrubou mzdu za rok ze čtyř čtvrtletních hodnot. Ponechala jsem také souhrnné mzdy za všechna odvětví, které jsou ve zdrojových datech označené `industry_branch_code IS NULL`. Význam těchto záznamů jsem ověřila porovnáním mzdových údajů za rok 2018 s údaji ČSÚ.
 
 U potravin jsem vypočítala průměrnou roční cenu jednotlivých kategorií z dostupných cenových pozorování.
 
-Obě datové sady jsem připravila pomocí CTE (`wages` a `prices`) a následně propojila podle společného roku.
+Obě datové sady jsem připravila pomocí CTE (`wages` a `prices`) a poté propojila podle společného roku.
 
-Zkontrolovala jsem také propojení s číselníky odvětví a potravin. U všech vyplněných kódů byly nalezeny odpovídající názvy.
+Zkontrolovala jsem také propojení s číselníky odvětví a potravin. Ke všem vyplněným kódům jsem našla odpovídající názvy.
+
+**Struktura výsledné tabulky:**
+
+| Sloupec | Význam |
+|---|---|
+| `year` | Kalendářní rok |
+| `industry_branch_code` | Kód odvětví |
+| `industry_name` | Název odvětví |
+| `avg_monthly_wage` | Průměrná měsíční hrubá mzda za daný rok v Kč |
+| `category_code` | Kód potravinové kategorie |
+| `category_name` | Název potravinové kategorie |
+| `avg_annual_price` | Průměrná roční cena potraviny v Kč za danou jednotku |
+
+Každý řádek představuje kombinaci roku, odvětví (nebo souhrnu za celou ČR) a potravinové kategorie. Mzdy se proto opakují pro jednotlivé potraviny a ceny pro jednotlivá odvětví. Při tvorbě SQL dotazů jsem s tím počítala, aby opakující se údaje nezkreslovaly výsledky.
+
+Hodnoty `NULL` ve sloupcích `industry_branch_code` a `industry_name` u souhrnných mezd označují údaje za celou ČR, ne chybějící mzdy.
 
 **Výsledná tabulka obsahuje 6 840 záznamů** a slouží jako podklad pro analýzu vývoje mezd, cen a dostupnosti potravin v ČR.
 
@@ -228,7 +246,17 @@ Nejdříve jsem ověřila možnost propojení obou tabulek podle názvu země. Z
 
 Pro výslednou tabulku jsem proto použila `INNER JOIN` a vybrala pouze evropské státy podle sloupce `continent`.
 
-Získala jsem **45 evropských států**, u kterých jsem ověřila úplnost časového pokrytí a případné duplicity. Každý stát má záznam za všech 13 let a žádná kombinace státu a roku se neopakuje.
+Získala jsem **45 evropských států**, u kterých jsem ověřila úplnost časového pokrytí a duplicitní záznamy. Každý stát má záznam za všech 13 let a žádná kombinace státu a roku se neopakuje.
+
+**Struktura výsledné tabulky:**
+
+| Sloupec | Význam |
+|---|---|
+| `country` | Název státu |
+| `year` | Kalendářní rok |
+| `gdp` | Hrubý domácí produkt |
+| `gini` | GINI koeficient |
+| `population` | Počet obyvatel |
 
 Při kontrole chybějících hodnot jsem zjistila:
 
@@ -238,40 +266,57 @@ Při kontrole chybějících hodnot jsem zjistila:
 | GINI koeficient | 124 |
 | Populace | 0 |
 
-Chybějící hodnoty jsem ponechala jako `NULL`, abych zachovala ostatní dostupné údaje bez jejich nahrazování odhady.
+Chybějící hodnoty jsem ponechala jako `NULL` a nenahrazovala je odhady.
+
+Údaje o HDP České republiky, které jsem využila v páté výzkumné otázce, jsou kompletní.
 
 **Výsledná tabulka obsahuje 585 záznamů** (45 států × 13 let) a zahrnuje HDP, GINI koeficient a počet obyvatel jednotlivých států.
 
 ### 4.3 Metodická omezení
 
-Při následné analýze bude potřeba zohlednit několik omezení vstupních dat a zvolené metodiky:
+Při interpretaci výsledků je potřeba zohlednit několik omezení vstupních dat a zvolené metodiky:
 
-- **Mzdy:** Pracuji s průměrnými hrubými mzdami, ne s čistými příjmy. Výsledky dostupnosti potravin proto budou představovat orientační srovnání.
+- **Mzdy:** Pracovala jsem s průměrnými hrubými mzdami, ne s čistými příjmy. Výsledky dostupnosti potravin proto představují orientační srovnání.
+- **Výpočet průměrné mzdy:** Průměrnou měsíční mzdu za jednotlivé roky jsem vypočítala jako prostý aritmetický průměr čtyř čtvrtletních hodnot bez zohlednění počtu zaměstnanců.
 - **Ceny potravin:** Četnost cenových pozorování se během sledovaného období měnila. Roční průměry tak vycházejí z různého počtu měření.
-- **Sezónnost:** U kapra jsou dostupná převážně listopadová a prosincová měření, což může ovlivnit meziroční porovnání.
-- **Potravinové kategorie:** Od roku 2015 přibyla jedna kategorie. Při výpočtu meziročních změn bude nutné ověřit dostupnost ceny v předchozím roce.
-- **Celorepublikové ceny:** Používám záznamy s `region_code IS NULL`, u kterých na základě průzkumu předpokládám, že představují ceny za celou ČR.
-- **Ekonomické údaje:** Některé hodnoty HDP a GINI koeficientu chybí. V sekundární tabulce zůstávají jako `NULL`.
+- **Sezónnost:** U kapra jsou dostupná pouze listopadová a prosincová měření, což může ovlivnit meziroční porovnání.
+- **Potravinové kategorie:** Od roku 2015 přibyla jedna kategorie. Od roku 2016 proto do výpočtu průměrných meziročních změn cen vstupuje o jednu kategorii více.
+- **Porovnání cen potravin:** Všechny zahrnuté kategorie mají při výpočtu stejnou váhu. Výsledky proto nepředstavují oficiální míru inflace.
+- **Celorepublikové ceny:** Použila jsem záznamy s `region_code IS NULL`, u kterých na základě průzkumu předpokládám, že představují ceny za celou ČR.
+- **Ekonomické údaje:** Některé hodnoty HDP a GINI koeficientu chybí. V sekundární tabulce jsem je ponechala jako `NULL`.
 
 ## 5. SQL skripty v repozitáři
 
-Všechny SQL skripty jsou uložené ve složce `SQL`. Kromě finálních dotazů obsahují také průběžné kontroly a moje poznámky k práci s daty.
+Projekt jsem zpracovala v jazyce SQL v databázovém systému PostgreSQL s využitím nástroje DBeaver.
+
+Všechny SQL skripty jsem uložila do složky `SQL`. Kromě finálních dotazů jsem ponechala také průběžné kontroly a poznámky, které dokumentují můj postup při práci s daty.
 
 | Soubor | Obsah |
 |---|---|
-| `00_data_exploration.sql` | Průzkum zdrojových dat a kontrola jejich úplnosti |
-| `01_data_payrol_price.sql` | Příprava a propojení údajů o mzdách a cenách potravin |
-| `02_data_countries_economies.sql` | Průzkum ekonomických údajů evropských států |
-| `03_research_question_1.sql` | Analýza meziročního vývoje mezd podle odvětví – 1. výzkumná otázka |
-| `04_research_questions_2_3.sql` | Analýza dostupnosti mléka a chleba a meziročního vývoje cen potravin – 2. a 3. výzkumná otázka |
-| `t_monika_rydlova_project_sql_primary_final.sql` | Vytvoření primární tabulky |
-| `t_monika_rydlova_project_sql_secondary_final.sql` | Vytvoření sekundární tabulky |
+| [00_data_exploration.sql](SQL/00_data_exploration.sql) | Průzkum zdrojových dat a kontrola jejich úplnosti |
+| [01_data_payrol_price.sql](SQL/01_data_payrol_price.sql) | Příprava a propojení údajů o mzdách a cenách potravin |
+| [02_data_countries_economies.sql](SQL/02_data_countries_economies.sql) | Průzkum ekonomických údajů evropských států |
+| [t_monika_rydlova_project_sql_primary_final.sql](SQL/t_monika_rydlova_project_sql_primary_final.sql) | Vytvoření primární tabulky |
+| [t_monika_rydlova_project_sql_secondary_final.sql](SQL/t_monika_rydlova_project_sql_secondary_final.sql) | Vytvoření sekundární tabulky |
+| [03_research_questions.sql](SQL/03_research_questions.sql) | SQL řešení všech pěti výzkumných otázek |
+
+### Postup spuštění projektu
+
+Pro spuštění projektu je potřeba mít k dispozici zdrojové tabulky uvedené v kapitole 2.
+
+1. Vytvořit primární tabulku pomocí příslušného skriptu.
+2. Vytvořit sekundární tabulku pomocí příslušného skriptu.
+3. Spustit analytické dotazy ze souboru `03_research_questions.sql`.
+
+Skripty pro vytvoření tabulek jsou určené k jejich prvnímu vytvoření v databázi. První tři skripty dokumentují průzkum a přípravu dat a pro získání finálních výsledků je není potřeba spouštět.
 
 ## 6. Výzkumné otázky a výsledky
 
+SQL dotazy ke všem pěti výzkumným otázkám jsou uložené v souboru [03_research_questions.sql](SQL/03_research_questions.sql).
+
 ### 6.1 Rostou mzdy ve všech odvětvích, nebo v některých letech dochází k jejich poklesu?
 
-**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, odvětví a průměrné měsíční mzdy, aby se mzdové údaje neopakovaly pro jednotlivé potravinové kategorie. Pomocí funkce `LAG()` jsem pro každé odvětví zjistila mzdu předchozího roku a vypočítala meziroční procentuální změnu. Následně jsem vyhledala poklesy a identifikovala odvětví, ve kterých k poklesu nedošlo.
+**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, odvětví a průměrné měsíční mzdy, aby se mzdové údaje neopakovaly pro jednotlivé potravinové kategorie. Pomocí funkce `LAG()` jsem pro každé odvětví zjistila mzdu předchozího roku a vypočítala meziroční procentuální změnu. Poté jsem zjistila, ve kterých odvětvích mzdy klesaly a ve kterých ne.
 
 **Výsledky za období 2006–2018:**
 
@@ -289,45 +334,46 @@ Všechny SQL skripty jsou uložené ve složce `SQL`. Kromě finálních dotazů
 | Těžba a dobývání | 2009 | −3,12 % |
 | Profesní, vědecké a technické činnosti | 2013 | −3,02 % |
 
-**Interpretace roku 2013:** Podle Českého statistického úřadu byl meziroční vývoj průměrných mezd v roce 2013 ovlivněn mimo jiné tím, že některé podniky vyplatily mimořádné manažerské odměny předčasně ve 4. čtvrtletí 2012 v očekávání zavedení solidárního zvýšení daně. Toto 7% solidární zvýšení daně z příjmů nad stanovenou hranici skutečně začalo platit od 1. ledna 2013. Přesun odměn zvýšil srovnávací základnu roku 2012 a mohl tak přispět k vykázaným meziročním poklesům v roce 2013. Nelze jím však automaticky vysvětlovat každý pokles v jednotlivých odvětvích.
+**Interpretace roku 2013:** Vzhledem k tomu, že se největší meziroční poklesy mezd soustředily do roku 2013, zajímalo mě, co mohlo tento vývoj ovlivnit.
+
+Podle Českého statistického úřadu byl meziroční vývoj průměrných mezd v roce 2013 ovlivněn mimo jiné tím, že některé podniky vyplatily mimořádné manažerské odměny předčasně ve 4. čtvrtletí 2012 v očekávání zavedení solidárního zvýšení daně. Toto 7% solidární zvýšení daně z příjmů nad stanovenou hranici skutečně začalo platit od 1. ledna 2013. Přesun odměn zvýšil průměrné mzdy v roce 2012, což mohlo přispět k jejich meziročnímu poklesu v roce 2013. Tím ale nelze automaticky vysvětlit všechny poklesy mezd v jednotlivých odvětvích.
 
 Zdroj k interpretaci: [Český statistický úřad – Komu se přidalo a komu zase ubralo](https://statistikaamy.csu.gov.cz/komu-se-pridalo-a-komu-zase-ubralo).
 
-**Závěr:** Průměrné mzdy nerostly ve všech odvětvích nepřetržitě. Ve většině odvětví došlo během sledovaného období alespoň jednou k meziročnímu poklesu. Výsledky se vztahují k ročním průměrným hrubým mzdám, nikoliv k vývoji mzdy každého zaměstnance nebo každého čtvrtletí.
+**Závěr:** Zjistila jsem, že průměrné mzdy nerostly ve všech odvětvích nepřetržitě. Ve většině odvětví došlo během sledovaného období alespoň jednou k meziročnímu poklesu. Výsledky zachycují vývoj ročních průměrných hrubých mezd, ne vývoj mezd jednotlivých zaměstnanců nebo jednotlivých čtvrtletí.
 
-SQL postup je uložen v souboru [`SQL/03_research_question_1.sql`](SQL/03_research_question_1.sql).
 
 ### 6.2 Kolik litrů mléka a kilogramů chleba bylo možné koupit za průměrnou mzdu v prvním a posledním srovnatelném období?
 
-**Postup:** Z primární tabulky jsem vybrala údaje za první a poslední rok společného období (2006 a 2018) pro kategorie Mléko polotučné pasterované a Chléb konzumní kmínový. Pro výpočet jsem použila celorepublikovou průměrnou hrubou měsíční mzdu (`industry_branch_code IS NULL`). Dostupné množství jednotlivých potravin jsem vypočítala jako podíl průměrné měsíční mzdy a průměrné roční ceny příslušné potraviny.
+**Postup:** Z primární tabulky jsem vybrala údaje za první a poslední rok společného období (2006 a 2018) pro kategorie Mléko polotučné pasterované a Chléb konzumní kmínový. Pro výpočet jsem použila celorepublikovou průměrnou hrubou měsíční mzdu (`industry_branch_code IS NULL`). Dostupné množství jednotlivých potravin jsem vypočítala jako podíl průměrné měsíční mzdy a průměrné roční ceny dané potraviny.
 
 **Výsledky za roky 2006 a 2018:**
 
-| Ukazatel | 2006 | 2018 | Procentuální změna |
-|---|---:|---:|---:|
-| Průměrná měsíční mzda (Kč) | 19 536 | 32 043 | +64,02 % |
-| Průměrná cena chleba (Kč/kg) | 16,12 | 24,24 | |
-| Průměrná cena mléka (Kč/l) | 14,44 | 19,82 | |
-| Dostupné množství chleba (kg) | 1 211,66 | 1 322,00 | +9,11 % |
-| Dostupné množství mléka (l) | 1 353,10 | 1 616,77 | +19,49 % |
+| Ukazatel | 2006 | 2018 |
+|---|---:|---:|
+| Průměrná měsíční mzda (Kč) | 19 536 | 32 043 |
+| Průměrná cena chleba (Kč/kg) | 16,12 | 24,24 |
+| Průměrná cena mléka (Kč/l) | 14,44 | 19,82 |
+| Dostupné množství chleba (kg) | 1 211,66 | 1 322,00 |
+| Dostupné množství mléka (l) | 1 353,10 | 1 616,77 |
 
-- V roce 2018 bylo možné za průměrnou měsíční mzdu koupit přibližně o **110 kg chleba** více než v roce 2006.
-- U mléka se dostupné množství zvýšilo přibližně o **264 litrů**.
+- Průměrná měsíční mzda vzrostla přibližně o 64 %.
+- V roce 2018 bylo možné za průměrnou měsíční mzdu koupit o **9,11 % více chleba**, tedy přibližně o 110 kg více než v roce 2006.
+- U mléka se dostupné množství zvýšilo o **19,49 %**, tedy přibližně o 264 litrů.
 - Průměrná mzda rostla rychleji než ceny obou sledovaných potravin.
 
-**Závěr:** Dostupnost obou sledovaných potravin se mezi lety 2006 a 2018 zvýšila, přičemž výraznější zlepšení bylo zaznamenáno u mléka. Výsledky představují teoretické množství potravin dostupné za jednu průměrnou hrubou měsíční mzdu a nezohledňují zdanění příjmů ani ostatní životní náklady.
+**Závěr:** Dostupnost obou sledovaných potravin se mezi lety 2006 a 2018 zvýšila, přičemž výraznější zlepšení jsem zaznamenala u mléka. Výsledky ukazují, kolik potravin by si člověk teoreticky mohl koupit za jednu průměrnou hrubou měsíční mzdu. Nezohledňují zdanění příjmů ani ostatní životní náklady.
 
-SQL postup je uložen v souboru [`SQL/04_research_questions_2_3.sql`](SQL/04_research_questions_2_3.sql).
 
 ### 6.3 Která kategorie potravin vykazuje nejnižší průměrný meziroční procentuální růst cen?
 
-**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, potravinové kategorie a průměrné roční ceny, aby se cenové údaje neopakovaly pro jednotlivá mzdová odvětví. Pomocí funkce `LAG()` jsem pro každou kategorii zjistila cenu předchozího roku a vypočítala meziroční procentuální změnu. Následně jsem pro jednotlivé kategorie vypočítala aritmetický průměr meziročních procentuálních změn a výsledky seřadila vzestupně. Současně jsem ověřila počet dostupných meziročních srovnání.
+**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, potravinové kategorie a průměrné roční ceny, aby se cenové údaje neopakovaly pro jednotlivá mzdová odvětví. Pomocí funkce `LAG()` jsem pro každou kategorii zjistila cenu předchozího roku a vypočítala meziroční procentuální změnu. Poté jsem pro jednotlivé kategorie vypočítala aritmetický průměr meziročních procentuálních změn a výsledky seřadila vzestupně. Současně jsem ověřila počet dostupných meziročních srovnání.
 
 **Výsledky za období 2006–2018:**
 
-- Ze 27 kategorií potravin vykázaly **2 kategorie zápornou** průměrnou meziroční změnu ceny.
+- Ze 27 kategorií potravin zaznamenaly **2 kategorie zápornou** průměrnou meziroční změnu ceny.
 - U zbývajících 25 kategorií byla průměrná meziroční změna ceny kladná.
-- Nejnižší průměrnou meziroční změnu ceny vykázal **cukr krystalový (−1,92 %)**.
+- Nejnižší průměrnou meziroční změnu ceny zaznamenal **cukr krystalový (−1,92 %)**.
 - Z kategorií s kladným průměrným růstem ceny zdražovaly nejpomaleji **banány žluté (+0,81 %)**.
 
 **Pět kategorií s nejnižší průměrnou meziroční změnou ceny:**
@@ -342,24 +388,25 @@ SQL postup je uložen v souboru [`SQL/04_research_questions_2_3.sql`](SQL/04_res
 
 Naopak nejvyšší průměrný meziroční růst ceny zaznamenaly papriky (+7,29 %) a máslo (+6,67 %).
 
-**Metodické omezení:** U 26 kategorií bylo k dispozici všech 12 meziročních srovnání. Výjimkou byla kategorie Jakostní víno bílé, u které byla dostupná pouze tři meziroční srovnání. Výsledek této kategorie proto není plně časově srovnatelný s ostatními kategoriemi. U kategorie Kapr živý je rovněž nutné zohlednit sezónní charakter cenových pozorování.
+**Metodické omezení:** U 26 kategorií bylo k dispozici všech 12 meziročních srovnání. Výjimkou byla kategorie Jakostní víno bílé, u které byla dostupná pouze tři meziroční srovnání. Výsledek této kategorie proto vychází z kratšího období než u ostatních potravin. U kategorie Kapr živý je rovněž nutné zohlednit sezónní charakter cenových pozorování.
 
-**Závěr:** Nejnižší průměrnou meziroční procentuální změnu ceny vykázal cukr krystalový, jehož cena v průměru klesala. Pokud posuzujeme pouze kategorie s kladným průměrným růstem ceny, nejpomaleji zdražovaly banány žluté.
+**Závěr:** Nejnižší průměrnou meziroční procentuální změnu ceny zaznamenal cukr krystalový, jehož cena v průměru klesala. Pokud posuzujeme pouze kategorie s kladným průměrným růstem ceny, nejpomaleji zdražovaly banány žluté.
 
-SQL postup je uložen v souboru [`SQL/04_research_questions_2_3.sql`](SQL/04_research_questions_2_3.sql).
 
 ### 6.4 Existoval rok, ve kterém růst cen potravin převýšil růst mezd o více než 10 procentních bodů?
 
-**Postup:** Z primární tabulky jsem získala jedinečné údaje o průměrných ročních cenách jednotlivých potravin a celorepublikových průměrných hrubých měsíčních mzdách. Pomocí funkce `LAG()` jsem vypočítala meziroční procentuální změny cen a mezd.
+**Postup:** Hranici 10 % uvedenou v zadání jsem interpretovala jako rozdíl 10 procentních bodů mezi meziroční změnou cen potravin a meziroční změnou mezd.
 
-Pro každý rok jsem následně vypočítala aritmetický průměr meziročních procentuálních změn cen jednotlivých potravinových kategorií. Výsledky jsem propojila s meziročními změnami mezd podle roku a vypočítala jejich rozdíl v procentních bodech.
+Z primární tabulky jsem získala jedinečné údaje o průměrných ročních cenách jednotlivých potravin a celorepublikových průměrných hrubých měsíčních mzdách. Pomocí funkce `LAG()` jsem vypočítala meziroční procentuální změny cen a mezd.
+
+Pro každý rok jsem poté vypočítala aritmetický průměr meziročních procentuálních změn cen jednotlivých potravinových kategorií. Výsledky jsem propojila s meziročními změnami mezd podle roku a vypočítala jejich rozdíl v procentních bodech. Pro další využití těchto údajů jsem vytvořila databázový pohled `v_monika_rydlova_annual_price_wage_changes`.
 
 **Výsledky za období 2007–2018:**
 
 - V 6 letech rostly ceny potravin rychleji než mzdy.
 - V 6 letech byl vývoj mezd příznivější než vývoj cen potravin.
-- Nejvyšší rozdíl ve prospěch růstu cen byl zaznamenán v roce 2013 (+6,14 p. b.).
-- Nejvyšší rozdíl ve prospěch vývoje mezd byl zaznamenán v roce 2009 (−9,94 p. b.).
+- Nejvyšší rozdíl ve prospěch růstu cen jsem zaznamenala v roce 2013 (+6,14 p. b.).
+- Nejvyšší rozdíl ve prospěch vývoje mezd jsem zaznamenala v roce 2009 (−9,94 p. b.).
 
 **Tři roky s nejvyšším rozdílem ve prospěch růstu cen:**
 
@@ -369,12 +416,56 @@ Pro každý rok jsem následně vypočítala aritmetický průměr meziročních
 | 2012 | 7,47 | 2,50 | 4,97 |
 | 2011 | 4,84 | 2,49 | 2,35 |
 
-**Metodické omezení:** Všechny potravinové kategorie mají při výpočtu stejnou váhu bez ohledu na jejich zastoupení ve spotřebním koši domácností. Výsledky proto nepředstavují oficiální míru inflace. Rok 2006 nebyl zahrnut do meziročního srovnání z důvodu absence údajů za předchozí rok.
+**Metodické omezení:** Všechny potravinové kategorie mají při výpočtu stejnou váhu bez ohledu na jejich zastoupení ve spotřebním koši domácností. Výsledky proto nepředstavují oficiální míru inflace. Rok 2006 jsem do meziročního srovnání nezahrnula, protože údaje za předchozí rok nejsou k dispozici.
 
-**Závěr:** Ve sledovaném období nebyl identifikován žádný rok, ve kterém by průměrný meziroční růst cen potravin převýšil růst mezd o více než 10 procentních bodů. Nejvíce se této hranici přiblížil rok 2013, kdy současně došlo k růstu cen potravin a poklesu průměrné mzdy.
+**Závěr:** Ve sledovaném období jsem nenašla žádný rok, ve kterém by průměrný meziroční růst cen potravin převýšil růst mezd o více než 10 procentních bodů. Nejvíce se této hranici přiblížil rok 2013, kdy současně došlo k růstu cen potravin a poklesu průměrné mzdy.
 
-*Výsledky dalších výzkumných otázek budou doplněny postupně.*
+### 6.5 Existuje souvislost mezi vývojem HDP a změnami mezd a cen potravin ve stejném nebo následujícím roce?
+
+**Postup:** Ze sekundární tabulky jsem vybrala údaje o HDP České republiky a pomocí funkce `LAG()` vypočítala jeho meziroční procentuální změny.
+
+Využila jsem databázový pohled s meziročními změnami mezd a cen potravin z předchozí otázky. Tyto údaje jsem propojila s meziročními změnami HDP podle roku a vytvořila pohled `v_monika_rydlova_annual_economic_changes`.
+
+Pomocí funkce `LEAD()` jsem doplnila meziroční změny mezd a cen potravin v následujícím roce.
+
+Po prozkoumání výsledků jsem za výraznější růst HDP považovala růst nad 5 %, protože v ostatních letech růst HDP nepřesáhl přibližně 3,2 %.
+
+**Výsledky:**
+
+Výraznější růst HDP jsem zaznamenala ve třech letech – 2007, 2015 a 2017.
+
+| Rok | Změna HDP (%) | Změna mezd (%) | Změna mezd v následujícím roce (%) | Změna cen (%) | Změna cen v následujícím roce (%) |
+|---|---:|---:|---:|---:|---:|
+| 2007 | 5,57 | 7,22 | 7,85 | 9,26 | 8,91 |
+| 2015 | 5,39 | 3,19 | 4,42 | −0,69 | −1,41 |
+| 2017 | 5,17 | 6,74 | 8,16 | 7,06 | 2,41 |
+
+Ve všech třech případech mzdy rostly již ve stejném roce a jejich růst v následujícím roce ještě zrychlil.
+
+U cen potravin jsem obdobnou souvislost nezjistila. V letech 2007 a 2017 ceny rostly, ale jejich růst v následujícím roce zpomalil. V roce 2015 ceny klesaly a jejich pokles pokračoval i v následujícím roce.
+
+**Metodické omezení:** Hranici 5 % jsem zvolila na základě dostupných dat. Nejde o obecnou ekonomickou definici výrazného růstu HDP.
+
+Pracovala jsem s hodnotami HDP ze zdrojové tabulky `economies`. V analýze jsem nezohledňovala další ekonomické faktory, které mohly vývoj mezd a cen ovlivnit.
+
+Rok 2006 nemá meziroční srovnání s předchozím rokem a u roku 2018 nejsou dostupné údaje o změnách mezd a cen v následujícím roce.
+
+**Závěr:** Výsledky naznačují možnou souvislost mezi výraznějším růstem HDP a následným zrychlením růstu mezd. U cen potravin jsem jednoznačnou souvislost nepotvrdila. Vzhledem k malému počtu sledovaných případů ale nelze potvrdit, že výraznější růst HDP byl příčinou následného zrychlení růstu mezd.
 
 ## 7. Závěr
 
-*Tato část bude doplněna po vyhodnocení všech výzkumných otázek.*
+V projektu jsem připravila dvě výsledné databázové tabulky a na jejich základě analyzovala vývoj průměrných mezd a cen vybraných potravin v České republice v letech 2006–2018.
+
+Zjistila jsem, že přestože se celorepubliková průměrná mzda ve sledovaném období zvýšila, růst mezd nebyl ve všech odvětvích nepřetržitý. Alespoň jeden meziroční pokles zaznamenalo 16 z 19 sledovaných odvětví.
+
+V roce 2018 bylo možné za průměrnou hrubou měsíční mzdu koupit přibližně o 9 % více chleba a o 19,5 % více mléka než v roce 2006. Dostupnost obou sledovaných potravin se tedy zvýšila.
+
+Vývoj cen jednotlivých potravin se výrazně lišil. U některých kategorií ceny v průměru klesaly, jiné zaznamenaly poměrně vysoký průměrný meziroční růst.
+
+Nenašla jsem žádný rok, ve kterém by průměrný růst cen potravin převýšil růst mezd o více než 10 procentních bodů. Nejvíce se této hranici přiblížil rok 2013.
+
+Analýza vývoje HDP naznačila možnou souvislost mezi výraznějším ekonomickým růstem a následným zrychlením růstu mezd. U cen potravin jsem obdobnou souvislost nepotvrdila.
+
+Při interpretaci výsledků je potřeba počítat s omezeními vstupních dat a zvolené metodiky. Pracovala jsem s průměrnými hrubými mzdami a vybranými potravinovými kategoriemi. Skutečné disponibilní příjmy a celkové výdaje domácností jsem do analýzy nezahrnula.
+
+Při zpracování projektu jsem si prakticky vyzkoušela celý proces datové analýzy od průzkumu a kontroly zdrojových dat přes jejich přípravu a propojení až po vyhodnocení výzkumných otázek a interpretaci výsledků.
