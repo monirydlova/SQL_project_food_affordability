@@ -298,7 +298,11 @@ Všechny SQL skripty jsem uložila do složky `SQL`. Kromě finálních dotazů 
 | [02_data_countries_economies.sql](SQL/02_data_countries_economies.sql) | Průzkum ekonomických údajů evropských států |
 | [t_monika_rydlova_project_sql_primary_final.sql](SQL/t_monika_rydlova_project_sql_primary_final.sql) | Vytvoření primární tabulky |
 | [t_monika_rydlova_project_sql_secondary_final.sql](SQL/t_monika_rydlova_project_sql_secondary_final.sql) | Vytvoření sekundární tabulky |
-| [03_research_questions.sql](SQL/03_research_questions.sql) | SQL řešení všech pěti výzkumných otázek |
+| [03_question_1.sql](SQL/03_question_1.sql) | Vývoj mezd v jednotlivých odvětvích |
+| [04_question_2.sql](SQL/04_question_2.sql) | Dostupnost mléka a chleba |
+| [05_question_3.sql](SQL/05_question_3.sql) | Vývoj cen jednotlivých kategorií potravin |
+| [06_question_4.sql](SQL/06_question_4.sql) | Porovnání růstu cen a mezd |
+| [07_question_5.sql](SQL/07_question_5.sql) | Souvislost vývoje HDP, mezd a cen potravin |
 
 ### Postup spuštění projektu
 
@@ -306,13 +310,13 @@ Pro spuštění projektu je potřeba mít k dispozici zdrojové tabulky uvedené
 
 1. Vytvořit primární tabulku pomocí příslušného skriptu.
 2. Vytvořit sekundární tabulku pomocí příslušného skriptu.
-3. Spustit analytické dotazy ze souboru `03_research_questions.sql`.
+3. Spustit skripty s výzkumnými otázkami od `03_question_1.sql` po `07_question_5.sql`. Skript k otázce 4 spusť před skriptem k otázce 5, který využívá pohled vytvořený v otázce 4.
 
 Skripty pro vytvoření tabulek jsou určené k jejich prvnímu vytvoření v databázi. První tři skripty dokumentují průzkum a přípravu dat a pro získání finálních výsledků je není potřeba spouštět.
 
 ## 6. Výzkumné otázky a výsledky
 
-SQL dotazy ke všem pěti výzkumným otázkám jsou uložené v souboru [03_research_questions.sql](SQL/03_research_questions.sql).
+Ke každé výzkumné otázce jsem připravila samostatný SQL skript. Odkazy jsou v přehledu skriptů výše.
 
 ### 6.1 Rostou mzdy ve všech odvětvích, nebo v některých letech dochází k jejich poklesu?
 
