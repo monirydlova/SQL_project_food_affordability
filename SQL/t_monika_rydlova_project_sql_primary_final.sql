@@ -38,8 +38,5 @@ SELECT
 	p.name AS category_name,
 	p.avg_annual_price 
 FROM wages w
-JOIN prices p ON w.payroll_year = p."year" 
-ORDER BY
-	year,
-	w.industry_branch_code;
+JOIN prices p ON w.payroll_year = p."year";
 
