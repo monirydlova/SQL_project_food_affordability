@@ -1,5 +1,4 @@
 /* 3. výzkumná otázka: Která kategorie potravin zdražuje nejpomaleji (je u ní nejnižší percentuální meziroční nárůst)?
- * vytvoření 3 pomocných CTE
  */
 
 -- validace dat: stejná roční cena jedné potraviny u  všech odvětví (výsledek = prázdná tab)
@@ -13,15 +12,21 @@ GROUP BY
 HAVING MIN(tmrpspf.avg_annual_price) <> MAX(tmrpspf.avg_annual_price )
     OR COUNT(tmrpspf.avg_annual_price) <> COUNT(*);
 
+-- vytvoření 3 pomocných CTE
 
-WITH prices AS (            -- odstranění duplicit
-	SELECT DISTINCT 
-		tmrpspf."year" ,
-		tmrpspf.category_code ,
-		tmrpspf.category_name,
-		tmrpspf.avg_annual_price 
-	FROM t_monika_rydlova_project_sql_primary_final tmrpspf 
-	),
+WITH prices AS (            
+	SELECT
+    	tmrpspf."year" ,
+    	tmrpspf.category_code,
+    	tmrpspf.category_name ,
+    	tmrpspf.avg_annual_price 
+	FROM t_monika_rydlova_project_sql_primary_final tmrpspf
+	GROUP BY
+		tmrpspf."year",
+    	tmrpspf.category_code,
+    	tmrpspf.category_name,
+    	tmrpspf.avg_annual_price 
+   	),	
 price_comparison AS (
 	SELECT
 		p."year" ,
