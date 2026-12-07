@@ -2,6 +2,17 @@
  * vytvoření 3 pomocných CTE
  */
 
+-- validace dat: stejná roční cena jedné potraviny u  všech odvětví (výsledek = prázdná tab)
+SELECT
+    tmrpspf."year" ,
+    tmrpspf.category_code
+FROM t_monika_rydlova_project_sql_primary_final tmrpspf
+GROUP BY
+	tmrpspf."year",
+    tmrpspf.category_code
+HAVING MIN(tmrpspf.avg_annual_price) <> MAX(tmrpspf.avg_annual_price )
+    OR COUNT(tmrpspf.avg_annual_price) <> COUNT(*);
+
 
 WITH prices AS (            -- odstranění duplicit
 	SELECT DISTINCT 
