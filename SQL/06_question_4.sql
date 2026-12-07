@@ -44,11 +44,12 @@ annual_price_changes AS (
 	GROUP BY pch."year" 
 	),
 wages AS (
-	SELECT DISTINCT 
-    		tmrpspf."year" ,
-    		tmrpspf.avg_monthly_wage
+	SELECT  
+    	tmrpspf."year" ,
+    	tmrpspf.avg_monthly_wage
 	FROM t_monika_rydlova_project_sql_primary_final tmrpspf
 	WHERE tmrpspf.industry_branch_code IS NULL     -- celorepublikové údaje
+	GROUP BY tmrpspf."year", tmrpspf.avg_monthly_wage 
 	),
 wage_comparison AS (	
 	SELECT
