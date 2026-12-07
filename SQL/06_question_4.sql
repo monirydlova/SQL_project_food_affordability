@@ -4,13 +4,18 @@
 	
 CREATE OR REPLACE VIEW v_monika_rydlova_annual_price_wage_changes AS
 WITH prices AS (            
-	SELECT DISTINCT 
-		tmrpspf."year" ,
-		tmrpspf.category_code ,
-		tmrpspf.category_name,
-		tmrpspf.avg_annual_price 
-	FROM t_monika_rydlova_project_sql_primary_final tmrpspf 
-	),
+	SELECT								
+    	tmrpspf."year" ,
+    	tmrpspf.category_code,
+    	tmrpspf.category_name ,
+    	tmrpspf.avg_annual_price 
+	FROM t_monika_rydlova_project_sql_primary_final tmrpspf
+	GROUP BY
+		tmrpspf."year",
+    	tmrpspf.category_code,
+    	tmrpspf.category_name,
+    	tmrpspf.avg_annual_price 
+    ),	
 price_comparison AS (
 	SELECT
 		p."year" ,
