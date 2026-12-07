@@ -8,7 +8,7 @@ LIMIT 20;
 
 SELECT *
 FROM czechia_payroll cp 
-WHERE cp.value_type_code = '5958';
+WHERE cp.value_type_code = 5958;
 
 SELECT 
 	cp.value_type_code ,
@@ -168,7 +168,7 @@ SELECT
 	cp.category_code,
 	count(DISTINCT cp.date_from ) AS pocet_cenovych_obdobi
 FROM czechia_price cp 
-WHERE EXTRACT (YEAR FROM date_from) = '2018' AND cp.region_code IS NULL 
+WHERE EXTRACT (YEAR FROM date_from) = 2018 AND cp.region_code IS NULL 
 GROUP BY cp.category_code
 ORDER BY pocet_cenovych_obdobi ASC;
 
