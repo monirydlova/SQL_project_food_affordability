@@ -5,9 +5,9 @@ SELECT
 	cp.industry_branch_code ,
 	avg(cp.value) AS avg_annual_wage
 FROM czechia_payroll cp
-WHERE cp.value_type_code = '5958'
-	AND cp.calculation_code = '200'
-	AND cp.payroll_year BETWEEN '2006' AND '2018'
+WHERE cp.value_type_code = 5958
+	AND cp.calculation_code = 200
+	AND cp.payroll_year BETWEEN 2006 AND 2018
 GROUP BY cp.payroll_year, 
 		cp.industry_branch_code 
 ORDER BY cp.payroll_year, cp.industry_branch_code;
@@ -23,9 +23,9 @@ SELECT
 	cp.industry_branch_code ,
 	avg(cp.value) AS avg_annual_wage
 FROM czechia_payroll cp
-WHERE cp.value_type_code = '5958'
-	AND cp.calculation_code = '200'
-	AND cp.payroll_year = '2018'
+WHERE cp.value_type_code = 5958
+	AND cp.calculation_code = 200
+	AND cp.payroll_year = 2018
 	AND cp.industry_branch_code IS NULL 
 GROUP BY cp.payroll_year, 
 		cp.industry_branch_code 
@@ -38,9 +38,9 @@ SELECT
 	cp.industry_branch_code ,
 	cp.value
 FROM czechia_payroll cp
-WHERE cp.value_type_code = '5958'
-	AND cp.calculation_code = '200'
-	AND cp.payroll_year = '2018'
+WHERE cp.value_type_code = 5958
+	AND cp.calculation_code = 200
+	AND cp.payroll_year = 2018
 	AND cp.industry_branch_code IS NULL 
 ORDER BY cp.payroll_year, cp.industry_branch_code;
 
@@ -56,8 +56,8 @@ SELECT
 	avg(cp.value) AS avg_annual_wage
 FROM czechia_payroll cp
 LEFT JOIN czechia_payroll_industry_branch cpib ON cp.industry_branch_code = cpib.code 
-WHERE cp.value_type_code = '5958'
-	AND cp.calculation_code = '200'
+WHERE cp.value_type_code = 5958
+	AND cp.calculation_code = 200
 	AND cp.payroll_year BETWEEN 2006 AND 2018
 GROUP BY cp.payroll_year, 
 		cp.industry_branch_code,
@@ -95,8 +95,8 @@ WITH wages AS (
 		avg(cp.value) AS avg_monthly_wage
 	FROM czechia_payroll cp
 	LEFT JOIN czechia_payroll_industry_branch cpib ON cp.industry_branch_code = cpib.code 
-	WHERE cp.value_type_code = '5958'
-		AND cp.calculation_code = '200'
+	WHERE cp.value_type_code = 5958
+		AND cp.calculation_code = 200
 		AND cp.payroll_year BETWEEN 2006 AND 2018
 	GROUP BY 
 		cp.payroll_year, 
