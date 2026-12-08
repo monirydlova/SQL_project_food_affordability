@@ -320,7 +320,7 @@ Ke každé výzkumné otázce jsem připravila samostatný SQL skript. Odkazy js
 
 ### 6.1 Rostou mzdy ve všech odvětvích, nebo v některých letech dochází k jejich poklesu?
 
-**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, odvětví a průměrné měsíční mzdy, aby se mzdové údaje neopakovaly pro jednotlivé potravinové kategorie. Pomocí funkce `LAG()` jsem pro každé odvětví zjistila mzdu předchozího roku a vypočítala meziroční procentuální změnu. Poté jsem zjistila, ve kterých odvětvích mzdy klesaly a ve kterých ne.
+**Postup:** Nejprve jsem ověřila, že se v primární tabulce neopakuje žádná kombinace roku, odvětví a potravinové kategorie. Dále jsem ověřila, že je průměrná měsíční mzda pro každý rok a odvětví vyplněná a má stejnou hodnotu u všech potravinových kategorií. Opakované mzdové údaje jsem sloučila pomocí `GROUP BY`. Pomocí funkce `LAG()` jsem pro každé odvětví zjistila mzdu předchozího roku a vypočítala meziroční procentuální změnu. Poté jsem zjistila, ve kterých odvětvích mzdy klesaly a ve kterých ne.
 
 **Výsledky za období 2006–2018:**
 
@@ -371,7 +371,7 @@ Zdroj k interpretaci: [Český statistický úřad – Komu se přidalo a komu z
 
 ### 6.3 Která kategorie potravin vykazuje nejnižší průměrný meziroční procentuální růst cen?
 
-**Postup:** Z primární tabulky jsem získala jedinečné kombinace roku, potravinové kategorie a průměrné roční ceny, aby se cenové údaje neopakovaly pro jednotlivá mzdová odvětví. Pomocí funkce `LAG()` jsem pro každou kategorii zjistila cenu předchozího roku a vypočítala meziroční procentuální změnu. Poté jsem pro jednotlivé kategorie vypočítala aritmetický průměr meziročních procentuálních změn a výsledky seřadila vzestupně. Současně jsem ověřila počet dostupných meziročních srovnání.
+**Postup:** Nejprve jsem ověřila, že je průměrná roční cena pro každý rok a potravinovou kategorii vyplněná a má stejnou hodnotu napříč odvětvími. Řádky se stejnou roční cenou jsem poté sloučila pomocí `GROUP BY`. Pomocí funkce `LAG()` jsem pro každou kategorii zjistila cenu předchozího roku a vypočítala meziroční procentuální změnu. Poté jsem pro jednotlivé kategorie vypočítala aritmetický průměr meziročních procentuálních změn a výsledky seřadila vzestupně. Současně jsem ověřila počet dostupných meziročních srovnání.
 
 **Výsledky za období 2006–2018:**
 
@@ -426,17 +426,22 @@ Pro každý rok jsem poté vypočítala aritmetický průměr meziročních proc
 
 ### 6.5 Existuje souvislost mezi vývojem HDP a změnami mezd a cen potravin ve stejném nebo následujícím roce?
 
-**Postup:** Ze sekundární tabulky jsem vybrala údaje o HDP České republiky a pomocí funkce `LAG()` vypočítala jeho meziroční procentuální změny.
+**Postup:** Ze sekundární tabulky jsem vybrala údaje o HDP České republiky a pomocí funkce `LAG()` vypočítala meziroční procentuální změny. Ty jsem podle roku propojila s meziročními změnami celorepublikové průměrné hrubé mzdy a cen potravin z předchozí otázky. Pomocí funkce `LEAD()` jsem doplnila změny mezd a cen v následujícím roce.
 
-Využila jsem databázový pohled s meziročními změnami mezd a cen potravin z předchozí otázky. Tyto údaje jsem propojila s meziročními změnami HDP podle roku a vytvořila pohled `v_monika_rydlova_annual_economic_changes`.
+Meziroční změny HDP vypočtené z `economies.gdp` se za roky 2007–2018 po zaokrouhlení na jedno desetinné místo shodují s růstem HDP ve stálých cenách podle ČSÚ. V analýze je proto interpretuji jako změny reálného HDP. [ČSÚ – Základní ukazatele národního hospodářství v České republice, tabulka 04.01](https://csu.gov.cz/docs/107508/092388e7-d4f8-2326-54c7-761e8f9ce8d9/32018121_0401.pdf?version=1.0#page=1)
 
-Pomocí funkce `LEAD()` jsem doplnila meziroční změny mezd a cen potravin v následujícím roce.
-
-Po prozkoumání výsledků jsem za výraznější růst HDP považovala růst nad 5 %, protože v ostatních letech růst HDP nepřesáhl přibližně 3,2 %.
+Pomocí funkce `CORR()` jsem zjišťovala, jak spolu souvisejí meziroční změny HDP a změny mezd a cen potravin ve stejném i následujícím roce. Pro stejný rok jsem použila 12 dvojic hodnot a pro následující rok 11 dvojic.
 
 **Výsledky:**
 
-Výraznější růst HDP jsem zaznamenala ve třech letech – 2007, 2015 a 2017.
+| Meziroční změna porovnávaná se změnou HDP | Stejný rok | Následující rok |
+|---|---:|---:|
+| Průměrná hrubá mzda | 0,486 | 0,700 |
+| Ceny potravin | 0,425 | 0,054 |
+
+Nejvyšší kladnou korelaci jsem zjistila mezi změnou HDP a změnou mezd v následujícím roce (0,700). U cen potravin vyšla kladná korelace ve stejném roce (0,425). V následujícím roce byla téměř nulová (0,054).
+
+Pro ilustraci uvádím také tři roky, ve kterých růst HDP překročil 5 %. Ve všech třech případech mzdy rostly už ve stejném roce a v tom následujícím jejich růst zrychlil.
 
 | Rok | Změna HDP (%) | Změna mezd (%) | Změna mezd v následujícím roce (%) | Změna cen (%) | Změna cen v následujícím roce (%) |
 |---|---:|---:|---:|---:|---:|
@@ -444,17 +449,9 @@ Výraznější růst HDP jsem zaznamenala ve třech letech – 2007, 2015 a 2017
 | 2015 | 5,39 | 3,19 | 4,42 | −0,69 | −1,41 |
 | 2017 | 5,17 | 6,74 | 8,16 | 7,06 | 2,41 |
 
-Ve všech třech případech mzdy rostly již ve stejném roce a jejich růst v následujícím roce ještě zrychlil.
+**Metodické omezení:** Výsledky vycházejí z krátké časové řady a v analýze jsem nezohlednila další faktory, které mohly ovlivnit vývoj mezd a cen. Pro rok 2006 jsem neměla údaje za předchozí rok a pro rok 2018 jsem neměla údaje o změnách mezd a cen v následujícím roce. Ze shody meziročních změn s údaji ČSÚ jsem nemohla určit měnu, základní rok ani původní zdroj hodnot v tabulce `economies`.
 
-U cen potravin jsem obdobnou souvislost nezjistila. V letech 2007 a 2017 ceny rostly, ale jejich růst v následujícím roce zpomalil. V roce 2015 ceny klesaly a jejich pokles pokračoval i v následujícím roce.
-
-**Metodické omezení:** Hranici 5 % jsem zvolila na základě dostupných dat. Nejde o obecnou ekonomickou definici výrazného růstu HDP.
-
-Pracovala jsem s hodnotami HDP ze zdrojové tabulky `economies`. V analýze jsem nezohledňovala další ekonomické faktory, které mohly vývoj mezd a cen ovlivnit.
-
-Rok 2006 nemá meziroční srovnání s předchozím rokem a u roku 2018 nejsou dostupné údaje o změnách mezd a cen v následujícím roce.
-
-**Závěr:** Výsledky naznačují možnou souvislost mezi výraznějším růstem HDP a následným zrychlením růstu mezd. U cen potravin jsem jednoznačnou souvislost nepotvrdila. Vzhledem k malému počtu sledovaných případů ale nelze potvrdit, že výraznější růst HDP byl příčinou následného zrychlení růstu mezd.
+**Závěr:** Ve sledovaném období byla souvislost mezi změnami HDP a mezd výraznější při posunu o jeden rok. U cen potravin se při stejném posunu lineární souvislost téměř neprojevila. Korelace popisují vztahy ve sledovaných datech a nedokládají příčinný vliv HDP.
 
 ## 7. Závěr
 
@@ -468,7 +465,7 @@ Vývoj cen jednotlivých potravin se výrazně lišil. U některých kategorií 
 
 Nenašla jsem žádný rok, ve kterém by průměrný růst cen potravin převýšil růst mezd o více než 10 procentních bodů. Nejvíce se této hranici přiblížil rok 2013.
 
-Analýza vývoje HDP naznačila možnou souvislost mezi výraznějším ekonomickým růstem a následným zrychlením růstu mezd. U cen potravin jsem obdobnou souvislost nepotvrdila.
+Nejsilnější souvislost jsem ve sledovaném období zjistila mezi meziročními změnami reálného HDP a změnami mezd v následujícím roce. U cen potravin byla korelace ve stejném roce kladná a v následujícím roce téměř nulová. Výsledky vycházejí z krátké časové řady, proto je považuji za orientační.
 
 Při interpretaci výsledků je potřeba počítat s omezeními vstupních dat a zvolené metodiky. Pracovala jsem s průměrnými hrubými mzdami a vybranými potravinovými kategoriemi. Skutečné disponibilní příjmy a celkové výdaje domácností jsem do analýzy nezahrnula.
 
