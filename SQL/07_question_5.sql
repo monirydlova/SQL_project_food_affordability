@@ -48,3 +48,22 @@ SELECT
 		ORDER BY vech."year" ) AS next_year_wage_change_pct	
 FROM v_monika_rydlova_annual_economic_changes vech
 ORDER BY vech."year" ;
+
+
+--doplnění korelace se změnou mezd a cen ve stejném i následujícím roce
+
+WITH annual_changes AS (
+    SELECT
+        gdp_change_pct,
+        wage_change_pct,
+        avg_price_change_pct,
+        LEAD(wage_change_pct) OVER (ORDER BY "year") AS next_year_wage_change_pct,
+        LEAD(avg_price_change_pct) OVER (ORDER BY "year") AS next_year_price_change_pct
+    FROM v_monika_rydlova_annual_economic_changes
+)
+SELECT
+    CORR(gdp_change_pct, wage_change_pct) AS corr_wages_same_year,
+    CORR(gdp_change_pct, avg_price_change_pct) AS corr_prices_same_year,
+    CORR(gdp_change_pct, next_year_wage_change_pct) AS corr_wages_next_year,
+    CORR(gdp_change_pct, next_year_price_change_pct) AS corr_prices_next_year
+FROM annual_changes;
