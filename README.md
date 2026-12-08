@@ -1,5 +1,7 @@
 # SQL projekt – Dostupnost základních potravin v České republice
 
+[English version](README.en.md)
+
 ## 1. Cíl projektu
 
 Projekt jsem zpracovala na základě zadání v rámci kurzu Datová akademie (Engeto).
